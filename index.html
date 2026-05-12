@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sổ Thi Đua Điện Tử - Trung Tâm HL-ĐT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.05;
+            pointer-events: none;
+            width: 300px;
+        }
+        .loading-overlay {
+            display: flex;
+            position: fixed;
+            inset: 0;
+            background: rgba(255,255,255,0.95);
+            z-index: 100;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen">
+
+    <div id="loader" class="loading-overlay">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-4 border-green-700 mb-4"></div>
+        <p class="font-bold text-green-800 uppercase tracking-widest text-xs">Đang kết nối hệ thống...</p>
+        <p id="loader-status" class="text-[10px] text-gray-400 mt-2">Đang tải dữ liệu đám mây</p>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-green-800 text-white shadow-lg sticky top-0 z-30 border-b-4 border-yellow-500">
+        <div class="max-w-6xl mx-auto px-4 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white p-1 rounded-full shadow-md">
+                    <img src="https://files.oaiusercontent.com/file-e275ffce-1d8b-4832-92d3-26a7c9bb2520" alt="Logo" class="h-12 w-12 object-contain">
+                </div>
+                <div>
+                    <h1 class="text-lg md:text-xl font-black text-yellow-400 uppercase tracking-tight">Sổ Thi Đua Điện Tử</h1>
+                    <p class="text-[9px] uppercase tracking-widest text-green-200 font-bold flex items-center">
+                        <i data-lucide="cloud" class="w-3 h-3 mr-1"></i> Cloud Sync • Trực Tuyến
+                    </p>
+                </div>
+            </div>
+            <div class="flex space-x-2">
+                <button onclick="switchTab('form')" id="btn-form" class="flex items-center px-4 py-2 rounded-lg text-xs font-bold transition-all bg-yellow-500 text-green-900 shadow-md">
+                    <i data-lucide="plus-circle" class="w-4 h-4 mr-1"></i> CHẤM ĐIỂM
+                </button>
+                <button onclick="switchTab('history')" id="btn-history" class="flex items-center px-4 py-2 rounded-lg text-xs font-bold transition-all text-white hover:bg-green-700">
+                    <i data-lucide="list" class="w-4 h-4 mr-1"></i> LỊCH SỬ
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        <!-- Tab Chấm Điểm -->
+        <section id="tab-form" class="block">
+            <div class="bg-white rounded-3xl shadow-xl border border-gray-200 overflow-hidden">
+                <div class="bg-green-50 border-b border-green-100 px-8 py-5 flex justify-between items-center">
+                    <h2 class="text-xl font-black text-green-900 flex items-center uppercase">
+                        <i data-lucide="calendar" class="w-6 h-6 mr-3 text-green-700"></i> Ghi nhận kết quả mới
+                    </h2>
+                </div>
+                
+                <div class="p-4 md:p-8">
+                    <div class="mb-6">
+                        <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Ngày tháng chấm điểm</label>
+                        <input type="date" id="input-date" class="border-2 border-gray-100 rounded-xl p-3 font-bold text-gray-700 outline-none focus:border-green-500 shadow-sm w-full md:w-64">
+                    </div>
+
+                    <div class="overflow-x-auto relative rounded-xl border border-gray-200 shadow-inner">
+                        <img src="https://files.oaiusercontent.com/file-e275ffce-1d8b-4832-92d3-26a7c9bb2520" class="watermark" alt="watermark">
+                        <table class="w-full text-sm text-left border-collapse min-w-[800px]">
+                            <thead class="bg-green-700 text-white font-bold">
+                                <tr>
+                                    <th class="p-3 text-center border border-green-800" rowspan="2">Đơn vị</th>
+                                    <th class="p-2 text-center border border-green-800" colspan="5">Nội dung chấm</th>
+                                    <th class="p-3 text-center border border-green-800 bg-yellow-600" rowspan="2">Tổng</th>
+                                    <th class="p-3 text-center border border-green-800" rowspan="2">Ghi chú</th>
+                                </tr>
+                                <tr class="bg-green-600">
+                                    <th class="p-2 text-center border border-green-800">QS</th>
+                                    <th class="p-2 text-center border border-green-800">HL</th>
+                                    <th class="p-2 text-center border border-green-800">RL</th>
+                                    <th class="p-2 text-center border border-green-800">VS</th>
+                                    <th class="p-2 text-center border border-green-800">TG</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                <!-- Rendered via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                        <div>
+                            <label class="flex items-center text-sm font-black text-green-700 uppercase mb-2">
+                                <i data-lucide="thumbs-up" class="w-5 h-5 mr-2"></i> Ưu điểm nổi bật
+                            </label>
+                            <textarea id="pros" rows="4" class="w-full border-2 border-gray-100 rounded-2xl p-4 text-sm focus:border-green-500 outline-none shadow-inner" placeholder="Nhập các mặt mạnh trong ngày..."></textarea>
+                        </div>
+                        <div>
+                            <label class="flex items-center text-sm font-black text-red-700 uppercase mb-2">
+                                <i data-lucide="thumbs-down" class="w-5 h-5 mr-2"></i> Tồn tại cần chấn chỉnh
+                            </label>
+                            <textarea id="cons" rows="4" class="w-full border-2 border-gray-100 rounded-2xl p-4 text-sm focus:border-red-500 outline-none shadow-inner" placeholder="Nhập khuyết điểm..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex flex-col md:flex-row justify-between items-center bg-slate-50 p-6 rounded-2xl gap-4">
+                        <div class="w-full md:w-80">
+                            <label class="block text-[10px] font-black text-green-800 uppercase tracking-[0.2em] mb-2 text-center">Trực ban xác nhận</label>
+                            <input type="text" id="officer" class="w-full bg-transparent border-b-2 border-green-700 text-center text-xl font-bold pb-2 outline-none" placeholder="Nhập họ tên">
+                        </div>
+                        <button onclick="saveData()" id="btn-save" class="bg-green-700 hover:bg-green-800 text-white font-black py-4 px-12 rounded-full shadow-xl transition-all uppercase tracking-widest flex items-center">
+                            <i data-lucide="save" class="w-6 h-6 mr-3"></i> Lưu Lên Hệ Thống
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab Lịch Sử -->
+        <section id="tab-history" class="hidden">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-black text-slate-800 uppercase flex items-center">
+                    <i data-lucide="list" class="w-7 h-7 mr-3 text-green-700"></i> Lịch sử đơn vị
+                </h2>
+                <button onclick="loadHistory()" class="text-[10px] font-bold text-green-600 uppercase flex items-center hover:underline">
+                    <i data-lucide="refresh-cw" class="w-3 h-3 mr-1"></i> Làm mới
+                </button>
+            </div>
+            <div id="history-list" class="space-y-4">
+                <!-- Records from Firebase -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Firebase Scripts -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp, query } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+        // Cấu hình Firebase an toàn (Phòng trường hợp biến môi trường không tồn tại)
+        let firebaseConfig = {};
+        try {
+            firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        } catch(e) {
+            console.error("Firebase config error:", e);
+        }
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'thi-dua-du-phong';
+
+        const UNITS = ['Chính trị', 'QL HC', 'Đào tạo', 'HC KT', 'Tài chính', 'Tiểu đoàn 7', 'Tiểu đoàn 9'];
+        const CRITERIA = ['QS', 'HL', 'RL', 'VS', 'TG'];
+        
+        let currentUser = null;
+        let unsubscribeHistory = null;
+
+        // Hàm ẩn màn hình chờ
+        const hideLoader = () => {
+            const loader = document.getElementById('loader');
+            if (loader && loader.style.display !== 'none') {
+                loader.style.opacity = '0';
+                setTimeout(() => loader.style.display = 'none', 500);
+            }
+        };
+
+        // UI Initialization
+        const tableBody = document.getElementById('table-body');
+        UNITS.forEach(unit => {
+            const tr = document.createElement('tr');
+            tr.className = "hover:bg-green-50 transition-colors";
+            let criteriaHtml = '';
+            CRITERIA.forEach(c => {
+                criteriaHtml += `
+                    <td class="border p-1">
+                        <input type="number" data-unit="${unit}" data-criterion="${c}" 
+                        class="score-input w-full p-2 text-center border-none focus:ring-0 font-bold text-green-700" placeholder="0">
+                    </td>`;
+            });
+            tr.innerHTML = `
+                <td class="border p-3 font-bold text-green-900 bg-slate-50">${unit}</td>
+                ${criteriaHtml}
+                <td class="border p-3 text-center font-black text-green-700 bg-green-50 total-cell" id="total-${unit}">0</td>
+                <td class="border p-1">
+                    <input type="text" data-unit="${unit}" data-field="note" class="w-full p-2 text-xs border-none focus:ring-0 italic text-gray-500" placeholder="...">
+                </td>
+            `;
+            tableBody.appendChild(tr);
+        });
+
+        // Auto Calculation
+        document.addEventListener('input', (e) => {
+            if (e.target.classList.contains('score-input')) {
+                const unit = e.target.dataset.unit;
+                let total = 0;
+                CRITERIA.forEach(c => {
+                    const val = parseFloat(document.querySelector(`input[data-unit="${unit}"][data-criterion="${c}"]`).value) || 0;
+                    total += val;
+                });
+                document.getElementById(`total-${unit}`).innerText = total;
+            }
+        });
+
+        // Authentication Handler
+        const initAuth = async () => {
+            // CƠ CHẾ AN TOÀN: Luôn tắt loader sau 3 giây dù thành công hay thất bại
+            setTimeout(hideLoader, 3000);
+
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Auth fail:", error);
+                hideLoader();
+            }
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (user) {
+                loadHistory(); 
+                hideLoader();
+            }
+        });
+
+        // Save Data
+        window.saveData = async function() {
+            if (!currentUser) {
+                alert("Đang kết nối lại hệ thống...");
+                initAuth();
+                return;
+            }
+
+            const date = document.getElementById('input-date').value;
+            const officer = document.getElementById('officer').value;
+            if(!date || !officer) { alert("Vui lòng nhập Ngày và Tên trực ban!"); return; }
+
+            const loader = document.getElementById('loader');
+            loader.style.display = 'flex';
+            loader.style.opacity = '1';
+            document.getElementById('loader-status').innerText = 'Đang đẩy dữ liệu lên mây...';
+
+            const scores = {};
+            UNITS.forEach(u => {
+                scores[u] = { note: document.querySelector(`input[data-unit="${u}"][data-field="note"]`).value };
+                CRITERIA.forEach(c => {
+                    scores[u][c] = document.querySelector(`input[data-unit="${u}"][data-criterion="${c}"]`).value || 0;
+                });
+            });
+
+            const record = {
+                date,
+                scores,
+                pros: document.getElementById('pros').value,
+                cons: document.getElementById('cons').value,
+                officer,
+                createdAt: serverTimestamp(),
+                userId: currentUser.uid
+            };
+
+            try {
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'records');
+                await addDoc(colRef, record);
+                alert("✅ Đã lưu kết quả thi đua!");
+                
+                // Reset UI
+                document.querySelectorAll('input[type="number"]').forEach(i => i.value = '');
+                document.querySelectorAll('input[type="text"]').forEach(i => i.value = '');
+                document.querySelectorAll('.total-cell').forEach(i => i.innerText = '0');
+                document.getElementById('pros').value = '';
+                document.getElementById('cons').value = '';
+                switchTab('history');
+            } catch (err) {
+                console.error("Save error:", err);
+                alert("Lỗi lưu dữ liệu. Vui lòng kiểm tra kết nối mạng.");
+            } finally {
+                hideLoader();
+            }
+        }
+
+        // Load History
+        window.loadHistory = function() {
+            if (!currentUser) return;
+            const q = collection(db, 'artifacts', appId, 'public', 'data', 'records');
+            if (unsubscribeHistory) unsubscribeHistory();
+
+            unsubscribeHistory = onSnapshot(q, (snapshot) => {
+                const historyList = document.getElementById('history-list');
+                historyList.innerHTML = '';
+                const docs = snapshot.docs.map(doc => doc.data());
+                docs.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                if (docs.length === 0) {
+                    historyList.innerHTML = '<div class="bg-white p-10 rounded-2xl text-center text-gray-400 border-2 border-dashed">Chưa có dữ liệu</div>';
+                    return;
+                }
+
+                docs.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = "bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-4";
+                    card.innerHTML = `
+                        <div class="px-6 py-3 flex justify-between items-center bg-slate-50 border-b">
+                            <div class="font-black text-slate-800 flex items-center">
+                                <i data-lucide="calendar" class="w-4 h-4 mr-2 text-green-600"></i> ${item.date}
+                            </div>
+                            <div class="text-[10px] font-bold text-green-700 bg-green-100 px-2 py-1 rounded">TB: ${item.officer}</div>
+                        </div>
+                        <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div class="bg-green-50 p-2 rounded border border-green-100 text-[11px]">
+                                <b class="text-green-800">Ưu điểm:</b> ${item.pros || '...'}
+                            </div>
+                            <div class="bg-red-50 p-2 rounded border border-red-100 text-[11px]">
+                                <b class="text-red-800">Tồn tại:</b> ${item.cons || '...'}
+                            </div>
+                        </div>
+                    `;
+                    historyList.appendChild(card);
+                });
+                lucide.createIcons();
+            }, (error) => {
+                console.error("Snapshot error:", error);
+            });
+        }
+
+        // Switch Tab
+        window.switchTab = function(tab) {
+            document.getElementById('tab-form').classList.toggle('hidden', tab !== 'form');
+            document.getElementById('tab-history').classList.toggle('hidden', tab !== 'history');
+            const btnF = document.getElementById('btn-form');
+            const btnH = document.getElementById('btn-history');
+            if (tab === 'form') {
+                btnF.className = 'flex items-center px-4 py-2 rounded-lg text-xs font-bold bg-yellow-500 text-green-900 shadow-md';
+                btnH.className = 'flex items-center px-4 py-2 rounded-lg text-xs font-bold text-white hover:bg-green-700';
+            } else {
+                btnF.className = 'flex items-center px-4 py-2 rounded-lg text-xs font-bold text-white hover:bg-green-700';
+                btnH.className = 'flex items-center px-4 py-2 rounded-lg text-xs font-bold bg-yellow-500 text-green-900 shadow-md';
+            }
+        }
+
+        // Start
+        initAuth();
+        lucide.createIcons();
+        document.getElementById('input-date').valueAsDate = new Date();
+    </script>
+</body>
+</html>
